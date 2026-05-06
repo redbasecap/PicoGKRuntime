@@ -285,6 +285,29 @@ PICOGK_API  void            Viewer_RequestScreenShot(       PKVIEWER            
 
 PICOGK_API  void            Viewer_RequestClose(            PKVIEWER            hThis);
 
+// FORM WERK EXTENSIONS
+// Lightweight interaction hooks for downstream viewers that need mouse-driven
+// annotation, region selection, and custom HUD overlays without replacing the
+// PicoGK geometry kernel.
+
+PICOGK_API bool             Viewer_GetMouseState(           PKVIEWER            hThis,
+                                                            PKVector2*          pvecMousePos,
+                                                            PKVector2*          pvecViewport,
+                                                            int32_t*            piLastButton,
+                                                            int32_t*            piLastAction,
+                                                            int32_t*            piModifiers);
+
+PICOGK_API bool             Viewer_GetLastFrameState(       PKVIEWER            hThis,
+                                                            PKVector2*          pvecViewport,
+                                                            PKMatrix4x4*        pmatModelViewProjection,
+                                                            PKMatrix4x4*        pmatModelTransform,
+                                                            PKMatrix4x4*        pmatStatic,
+                                                            PKVector3*          pvecEyePosition,
+                                                            PKVector3*          pvecEyeStatic);
+
+PICOGK_API void             Viewer_SetHudText(              PKVIEWER            hThis,
+                                                            const char*         pszText);
+
 PICOGK_API bool             Viewer_bLoadLightSetup(         PKVIEWER            hThis,
                                                             const char*         pDiffTextureDDS,
                                                             int32_t             nDiffTextureSize,
@@ -486,4 +509,3 @@ PICOGK_API void             MetaData_RemoveValue(           PKMETADATA          
 
 #endif
  
-

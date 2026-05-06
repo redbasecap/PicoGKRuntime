@@ -642,6 +642,51 @@ PICOGK_API void Viewer_RequestClose(PKVIEWER hThis)
     poThis->RequestClose();
 }
 
+PICOGK_API bool Viewer_GetMouseState(  PKVIEWER    hThis,
+                                        PKVector2*  pvecMousePos,
+                                        PKVector2*  pvecViewport,
+                                        int32_t*    piLastButton,
+                                        int32_t*    piLastAction,
+                                        int32_t*    piModifiers)
+{
+    Viewer* poThis = (Viewer*) hThis;
+    assert(ViewerManager::oMgr().bIsValid(poThis));
+
+    return poThis->GetMouseState(   pvecMousePos,
+                                    pvecViewport,
+                                    piLastButton,
+                                    piLastAction,
+                                    piModifiers);
+}
+
+PICOGK_API bool Viewer_GetLastFrameState(  PKVIEWER        hThis,
+                                            PKVector2*      pvecViewport,
+                                            PKMatrix4x4*    pmatModelViewProjection,
+                                            PKMatrix4x4*    pmatModelTransform,
+                                            PKMatrix4x4*    pmatStatic,
+                                            PKVector3*      pvecEyePosition,
+                                            PKVector3*      pvecEyeStatic)
+{
+    Viewer* poThis = (Viewer*) hThis;
+    assert(ViewerManager::oMgr().bIsValid(poThis));
+
+    return poThis->GetLastFrameState(   pvecViewport,
+                                        pmatModelViewProjection,
+                                        pmatModelTransform,
+                                        pmatStatic,
+                                        pvecEyePosition,
+                                        pvecEyeStatic);
+}
+
+PICOGK_API void Viewer_SetHudText(  PKVIEWER    hThis,
+                                    const char* pszText)
+{
+    Viewer* poThis = (Viewer*) hThis;
+    assert(ViewerManager::oMgr().bIsValid(poThis));
+
+    poThis->SetHudText(pszText == nullptr ? "" : pszText);
+}
+
 PICOGK_API bool Viewer_bLoadLightSetup( PKVIEWER        hThis,
                                         const char*     pDiffTextureDDS,
                                         int32_t         nDiffTextureSize,
@@ -1268,4 +1313,3 @@ PICOGK_API void MetaData_RemoveValue(   PKMETADATA  hThis,
     
     (*proThis)->RemoveAt(pszFieldName);
 }
-

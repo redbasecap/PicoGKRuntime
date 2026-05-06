@@ -146,6 +146,8 @@ Viewer::Viewer( GLFWwindow*             pTheWindow,
 {
     m_vecMousePos.X = 0.0f;
     m_vecMousePos.Y = 0.0f;
+    m_vecViewport.X = 0.0f;
+    m_vecViewport.Y = 0.0f;
     
     glfwMakeContextCurrent(m_pTheWindow);
     gladLoadGL(glfwGetProcAddress);
@@ -300,6 +302,61 @@ void Viewer::RequestClose()
     glfwSetWindowShouldClose(m_pTheWindow, GLFW_TRUE);
 }
 
+bool Viewer::GetMouseState(    Vector2*     pvecMousePos,
+                                Vector2*     pvecViewport,
+                                int32_t*     piLastButton,
+                                int32_t*     piLastAction,
+                                int32_t*     piModifiers) const
+{
+    if (pvecMousePos == nullptr ||
+        pvecViewport == nullptr ||
+        piLastButton == nullptr ||
+        piLastAction == nullptr ||
+        piModifiers == nullptr)
+    {
+        return false;
+    }
+
+    *pvecMousePos  = m_vecMousePos;
+    *pvecViewport  = m_vecViewport;
+    *piLastButton  = m_iLastMouseButton;
+    *piLastAction  = m_iLastMouseAction;
+    *piModifiers   = m_iLastModifiers;
+    return true;
+}
+
+bool Viewer::GetLastFrameState( Vector2*     pvecViewport,
+                                Matrix4x4*   pmatModelViewProjection,
+                                Matrix4x4*   pmatModelTransform,
+                                Matrix4x4*   pmatStatic,
+                                Vector3*     pvecEyePosition,
+                                Vector3*     pvecEyeStatic) const
+{
+    if (pvecViewport == nullptr ||
+        pmatModelViewProjection == nullptr ||
+        pmatModelTransform == nullptr ||
+        pmatStatic == nullptr ||
+        pvecEyePosition == nullptr ||
+        pvecEyeStatic == nullptr)
+    {
+        return false;
+    }
+
+    *pvecViewport             = m_vecViewport;
+    *pmatModelViewProjection  = m_matLastMVP;
+    *pmatModelTransform       = m_matLastModelTransform;
+    *pmatStatic               = m_matLastStatic;
+    *pvecEyePosition          = m_vecLastEyePosition;
+    *pvecEyeStatic            = m_vecLastEyeStatic;
+    return true;
+}
+
+void Viewer::SetHudText(const std::string& strText)
+{
+    m_strHudText = strText;
+    RequestUpdate();
+}
+
 void Viewer::AddMesh(   int32_t             nGroupID,
                         const Mesh::Ptr*    proMesh)
 {
@@ -384,6 +441,8 @@ void Viewer::Redraw()
         int iWidth, iHeight;
         glfwGetFramebufferSize(m_pTheWindow, &iWidth, &iHeight);
         glViewport(0, 0, iWidth, iHeight);
+        m_vecViewport.X = (float) iWidth;
+        m_vecViewport.Y = (float) iHeight;
         
         ColorFloat clrBackground;
         clrBackground.R = 1.0f;
@@ -412,6 +471,12 @@ void Viewer::Redraw()
                                     &vecEye,
                                     &vecEyeStatic);
         }
+
+        m_matLastMVP             = matMVP;
+        m_matLastModelTransform  = matModelTrans;
+        m_matLastStatic          = matStatic;
+        m_vecLastEyePosition     = vecEye;
+        m_vecLastEyeStatic       = vecEyeStatic;
         
         glClearColor(   clrBackground.R,
                         clrBackground.G,
@@ -777,6 +842,10 @@ void ViewerManager::MouseButton( GLFWwindow* pWindow,
 {
     Viewer* poViewer = oMgr().m_oViewers[pWindow];
     assert(poViewer != nullptr);
+
+    poViewer->m_iLastMouseButton = iButton;
+    poViewer->m_iLastMouseAction = iAction;
+    poViewer->m_iLastModifiers   = iModifiers;
     
     if (poViewer->m_pfnMouseButtonCallback != nullptr)
     {
@@ -878,4 +947,3 @@ void main()
 )FS";
 
 } // namespace PicoGK
-

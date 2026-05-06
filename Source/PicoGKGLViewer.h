@@ -87,6 +87,21 @@ public:
     void RequestScreenShot(const std::string& strScreenShotPath);
     
     void RequestClose();
+
+    bool GetMouseState(    Vector2*     pvecMousePos,
+                            Vector2*     pvecViewport,
+                            int32_t*     piLastButton,
+                            int32_t*     piLastAction,
+                            int32_t*     piModifiers) const;
+
+    bool GetLastFrameState( Vector2*     pvecViewport,
+                            Matrix4x4*   pmatModelViewProjection,
+                            Matrix4x4*   pmatModelTransform,
+                            Matrix4x4*   pmatStatic,
+                            Vector3*     pvecEyePosition,
+                            Vector3*     pvecEyeStatic) const;
+
+    void SetHudText(const std::string& strText);
     
     void AddMesh(   int32_t             nGroupID,
                     const Mesh::Ptr*    proMesh);
@@ -116,9 +131,20 @@ protected:
     GLFWwindow*                         m_pTheWindow                = nullptr;
     
     Vector2                             m_vecMousePos;
+    Vector2                             m_vecViewport;
+    int32_t                             m_iLastMouseButton          = -1;
+    int32_t                             m_iLastMouseAction          = -1;
+    int32_t                             m_iLastModifiers            = 0;
     bool                                m_bRedrawNeeded             = true;
     
     std::string                         m_strScreenShotPath         = "";
+    std::string                         m_strHudText                = "";
+
+    Matrix4x4                           m_matLastMVP;
+    Matrix4x4                           m_matLastModelTransform;
+    Matrix4x4                           m_matLastStatic;
+    Vector3                             m_vecLastEyePosition        = Vector3(0,0,0);
+    Vector3                             m_vecLastEyeStatic          = Vector3(0,0,0);
     
     PKPFUpdateRequested                 m_pfnUpdateCallback         = nullptr;
     PKPFKeyPressed                      m_pfnKeyPressedCallback     = nullptr;
